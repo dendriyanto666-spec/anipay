@@ -1,0 +1,12 @@
+kit/
+node_modules/
+out/
+contracts/out/
+contracts/lib/
+contracts/cache/
+.env
+*.key
+.wrangler/
+.dev.vars
+relayer/.relayer.key
+relayer/local-server.log

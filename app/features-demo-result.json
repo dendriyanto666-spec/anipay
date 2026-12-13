@@ -1,0 +1,143 @@
+{
+  "scenes": [
+    {
+      "title": "0. Pre-flight",
+      "lines": [
+        "agent tUSD8: 1.40 tUSD8 · agent tQDAY: 0.9309",
+        "spent today: 3.40 tUSD8 / 5.00 tUSD8 — remaining 1.60 tUSD8",
+        "demo budget: ~1.10 tUSD8 (0.10 x402 + 0.20 escrow + 0.60 approval + 0.20 subscription)"
+      ]
+    },
+    {
+      "title": "1. x402 gate — 402, then pay, then 200",
+      "lines": [
+        "GET /x402/price-data without proof: HTTP 402 — \"this resource costs 100000 raw tUSD8 per request\" (100000 raw tUSD8)"
+      ]
+    },
+    {
+      "title": "1. x402 gate — 402, then pay, then 200",
+      "lines": [
+        "paid 0.10 tUSD8 via anipay — tx 0x16aa8959dda540026431dc524e0eea42dc011555d29459f287f933ed84068413",
+        "re-GET with orderId+payer: HTTP 200 — resource: {\"market\":\"crypto\",\"BTC\":97412.5,\"ETH\":3412.1,\"currency\":\"USD\",\"asOf\":\"mock feed\"}",
+        "payee in the relay response: {\"name\":\"DataHub\",\"businessType\":\"data-api\",\"verified\":true,\"flagged\":false}"
+      ]
+    },
+    {
+      "title": "2. Escrow — lock, deliver, release per milestone",
+      "lines": [
+        "escrow #1 created: 0.20 tUSD8 locked (2 x 0.10) to worker 0x6767E402… — tx 0x3a2af9a98fa38999aa6b9a81a1ff2cac9e5a32f65c9066038d8c008683fbe059",
+        "worker submitted the deliverable (output 0x3493791f294f55b4…) — tx 0x23d4bc621c80f7aeb45d7e77b639f9118f1e4a5b93511bf313f584921a824fef",
+        "payer approved milestone 1 (0.10) — tx 0x10925a6702ca8c5f74d1be49f039cc384a11ff5005e221c0599ef7a3dad858e2",
+        "payer approved milestone 2 (0.10) — tx 0xfc4116d8f0002128231634f8bdb6ae7d8486a18ff8734b3ad1664d033a316cd2",
+        "escrow state now: Completed · released 200000 raw · worker balance 0.20 tUSD8",
+        "trail +3 NOT triggered: the worker is a fresh address, not a trail merchant (the +3 path with DataHub as worker is proven on the fork test)."
+      ]
+    },
+    {
+      "title": "3. Payee registry — known vs unknown",
+      "lines": [
+        "resolve \"DataHub\": ✓ DataHub → 0xf1f46bA2… · verified=true · data-api",
+        "resolve \"NotARealMerchant\": ✗ not in the registry — a payment there would carry a payee warning"
+      ]
+    },
+    {
+      "title": "4. Approval queue — a big payment waits for a human",
+      "lines": [
+        "0.60 tUSD8 is over the 0.50 threshold: the relayer refused it first (approval_required), the request was filed on-chain and approved by a human, then the same authorization succeeded — tx 0xf2356c6c23f4165fdfb0521c1c2590c10d62ad23578bc4049061f1ef52ee9ee5",
+        "payee in the relay response: {\"name\":\"DataHub\",\"businessType\":\"data-api\",\"verified\":true,\"flagged\":false}"
+      ]
+    },
+    {
+      "title": "5. Subscriptions — metered billing, quota counts down",
+      "lines": [
+        "plan #1 published (DataHub, 0.10/call, 5 calls / 30 days, price-data) — tx 0xd3e8d0b30ec28fa34e4b5d2b7f098187386e2dfb06d6b01a13f1e9d47b67443b",
+        "subscribed (sub #1) — tx 0xc35ecc0b05d16cd6e950f86cbe91cc92e97319cb11185a9f7058550abed1b884",
+        "call 1: paid 0.10 via /relay with subscriptionId — tx 0x7126b435427d001c002c58958f6491fe6e47b5279aa608034c4644d5a2985acf (metered: true)",
+        "call 2: paid 0.10 via /relay with subscriptionId — tx 0x51937ab22715c51ab6da7ea1f0f245fc4fefa998b9794c0408d35e11d355222b (metered: true)",
+        "quota left: 3 of 5 calls"
+      ]
+    },
+    {
+      "title": "6. Analytics — the numbers",
+      "lines": [
+        "payments in the last 1,000 blocks: 8 · median recent payment: 0.10 tUSD8 · spent today 4.30 tUSD8 / 5.00 tUSD8",
+        "anomaly rule: a single payment >= 0.80 tUSD8 AND > 1.5x the median recent payment auto-pauses the agent",
+        "anomaly amount for this run: 0.80 tUSD8"
+      ]
+    },
+    {
+      "title": "6. Auto-pause — SKIPPED",
+      "lines": [
+        "cannot trigger the anomaly within the 1.00 per-payment cap and the remaining daily budget — the tripwire is live in code and proven on the fork, but the numbers do not fit this run."
+      ]
+    },
+    {
+      "title": "7. Policy packs — one click, verified, restored",
+      "lines": [
+        "applied \"Peneliti hati-hati\" (0.10/call, 1/day) — tx 0x5c7c84a23457343e709fdada62ec6423a43b1806de2e9a525a523f6bd768a4f4 · /policy now shows 0.10 tUSD8 / 1.00 tUSD8",
+        "restored the standard demo policy (1/call, 5/day) — tx 0xb3cc41273dc4985f3fcf7875dd4cf741f3f2352d2dcbc17472342a4408e678e5 · /policy now shows 1.00 tUSD8 / 5.00 tUSD8"
+      ]
+    },
+    {
+      "title": "8. Final balances",
+      "lines": [
+        "agent tUSD8: 1.40 tUSD8 -> 0.30 tUSD8 (spent 1.10 tUSD8 — demo plan was ~1.10)",
+        "agent tQDAY: 0.9309 -> 0.9290",
+        "spent today: 4.30 tUSD8 / 5.00 tUSD8",
+        "relayer wallet tQDAY: 0.0459"
+      ]
+    }
+  ],
+  "payments": [
+    {
+      "label": "x402-price-data",
+      "amount": "100000",
+      "txHash": "0x16aa8959dda540026431dc524e0eea42dc011555d29459f287f933ed84068413",
+      "orderId": "0x5dfb9ee10bfd6ea5050fda1655e53dc461ff4f485f5b670403148ce0eccb9461"
+    },
+    {
+      "label": "approval-0.60",
+      "amount": "600000",
+      "txHash": "0xf2356c6c23f4165fdfb0521c1c2590c10d62ad23578bc4049061f1ef52ee9ee5",
+      "orderId": "0x65b300a68f0463315575caf8f72f965d45e47f797f440fe0555df3acd27d9006"
+    },
+    {
+      "label": "sub-call-1",
+      "amount": "100000",
+      "txHash": "0x7126b435427d001c002c58958f6491fe6e47b5279aa608034c4644d5a2985acf",
+      "orderId": "0x66b0d6bf713ba6d4e628ddf64d9e69adc0f82fbbadee881173a2ff58045d615f"
+    },
+    {
+      "label": "sub-call-2",
+      "amount": "100000",
+      "txHash": "0x51937ab22715c51ab6da7ea1f0f245fc4fefa998b9794c0408d35e11d355222b",
+      "orderId": "0xf8a0e6921493e13c55642f6d370b435c8f5f212f862f350943925b80ad11bbc7"
+    }
+  ],
+  "txs": {
+    "x402-price-data": "0x16aa8959dda540026431dc524e0eea42dc011555d29459f287f933ed84068413",
+    "escrow-fund-worker": "0x93700b7e0346050ec40d034e90a640f50aa8332b568a9bda7b8fd613cb3e3d7a",
+    "escrow-create": "0x3a2af9a98fa38999aa6b9a81a1ff2cac9e5a32f65c9066038d8c008683fbe059",
+    "escrow-deliver": "0x23d4bc621c80f7aeb45d7e77b639f9118f1e4a5b93511bf313f584921a824fef",
+    "escrow-approve-1": "0x10925a6702ca8c5f74d1be49f039cc384a11ff5005e221c0599ef7a3dad858e2",
+    "escrow-approve-2": "0xfc4116d8f0002128231634f8bdb6ae7d8486a18ff8734b3ad1664d033a316cd2",
+    "approval-0.60-approval-request": "0xc344258532b1d8e7c5d452bca8bc70ed116e074faf471b9c40b02557275c3a27",
+    "approval-0.60-approval-approve": "0x6138c407bafb7ea76733431a8a134e9ed8ca3f361a02145c58fb3b697de9ce4f",
+    "approval-0.60": "0xf2356c6c23f4165fdfb0521c1c2590c10d62ad23578bc4049061f1ef52ee9ee5",
+    "plan-create": "0xd3e8d0b30ec28fa34e4b5d2b7f098187386e2dfb06d6b01a13f1e9d47b67443b",
+    "subscribe": "0xc35ecc0b05d16cd6e950f86cbe91cc92e97319cb11185a9f7058550abed1b884",
+    "sub-call-1": "0x7126b435427d001c002c58958f6491fe6e47b5279aa608034c4644d5a2985acf",
+    "sub-call-2": "0x51937ab22715c51ab6da7ea1f0f245fc4fefa998b9794c0408d35e11d355222b",
+    "pack-cautious": "0x5c7c84a23457343e709fdada62ec6423a43b1806de2e9a525a523f6bd768a4f4",
+    "pack-standard": "0xb3cc41273dc4985f3fcf7875dd4cf741f3f2352d2dcbc17472342a4408e678e5"
+  },
+  "finalBalances": {
+    "agentTusd8Before": "1400000",
+    "agentTusd8After": "300000",
+    "agentTqdayBefore": "930914223930658168",
+    "agentTqdayAfter": "929047221924589154",
+    "spentToday": "4300000",
+    "dailyCap": "5000000",
+    "relayerTqday": "45860406971022849"
+  }
+}

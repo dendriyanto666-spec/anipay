@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>anipay — gasless, capped payments for AI agents</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="wordmark">anipay</div>
+    <p class="tagline">Gasless, capped stablecoin payments for AI agents — on Aevum testnet.</p>
+    <p class="subtitle">The agent holds <strong>only a signing key</strong> — no gas, no full-power key.
+      Every payment is one order, one merchant, one exact amount, inside a 1-hour window,
+      enforced on-chain by a spending policy.</p>
+    <div class="badges">
+      <span class="badge">Aevum testnet · chain 44005</span>
+      <span class="badge">tUSD8 · 6 decimals</span>
+      <span class="badge" id="contract-badge">contract: loading…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="grid2">
+    <div class="card" id="policy-card">
+      <h2>Active policy — agent <span class="mono" id="agent-short">…</span></h2>
+      <dl class="kv">
+        <div><dt>Per-payment cap</dt><dd id="cap-pay">…</dd></div>
+        <div><dt>Daily cap</dt><dd id="cap-day">…</dd></div>
+        <div><dt>Allowlist</dt><dd id="allowlist">…</dd></div>
+        <div><dt>Policy expiry</dt><dd id="expiry">…</dd></div>
+        <div><dt>Status</dt><dd id="policy-status">…</dd></div>
+      </dl>
+      <div class="spent">
+        <div class="spent-label"><span>Spent today</span><span id="spent-text">…</span></div>
+        <div class="bar"><div class="bar-fill" id="spent-fill"></div></div>
+      </div>
+      <dl class="kv">
+        <div><dt>Agent balance</dt><dd id="bal-agent">…</dd></div>
+        <div><dt>DataHub balance</dt><dd id="bal-merchant">…</dd></div>
+        <div><dt>Relayer gas</dt><dd id="bal-relayer">…</dd></div>
+      </dl>
+      <p class="muted">Live from the contract via the relayer · <a id="explorer-contract" href="#" target="_blank" rel="noopener">view contract on explorer</a></p>
+      <button class="btn ghost" id="refresh">Refresh state</button>
+    </div>
+
+    <div class="card" id="demo-card">
+      <h2>Demo — agent pays DataHub 0.50 tUSD8</h2>
+      <ol class="steps" id="steps">
+        <li data-step="check">Policy check — allowlist ✓ · under caps ✓</li>
+        <li data-step="sign">Agent signs EIP-3009 off-chain — no gas, no browser</li>
+        <li data-step="relay">Relayer submits <span class="mono">payWithAuthorization</span></li>
+        <li data-step="receipt">Receipt — <span class="mono">Paid</span> event on-chain</li>
+      </ol>
+      <button class="btn primary" id="pay-btn">Pay 0.50 tUSD8 to DataHub</button>
+      <p class="muted">Uses a fresh authorization signed by the agent script
+        (<span class="mono">app/agent/pay.mjs sign-only</span>) — the dashboard never holds a key.</p>
+      <div class="receipt hidden" id="receipt">
+        <div class="check">✓</div>
+        <div>
+          <div class="receipt-title">Paid 0.50 tUSD8 to DataHub</div>
+          <div class="mono small" id="receipt-tx"></div>
+          <a id="receipt-link" href="#" target="_blank" rel="noopener">View on explorer →</a>
+        </div>
+      </div>
+      <div class="error-box hidden" id="pay-error"></div>
+    </div>
+  </section>
+
+  <section class="card" id="negative-card">
+    <h2>Negative demos — proof the controls work</h2>
+    <p class="muted">Each one is a real signed authorization. The relayer (and the contract behind it)
+      refuses it before any money moves.</p>
+    <div class="neg-grid">
+      <div class="neg">
+        <button class="btn danger" id="neg-cap">Try 2.00 tUSD8 — over the 1 tUSD8 cap</button>
+        <div class="neg-result" id="neg-cap-result">Not tried yet.</div>
+      </div>
+      <div class="neg">
+        <button class="btn danger" id="neg-merchant">Pay a merchant outside the allowlist</button>
+        <div class="neg-result" id="neg-merchant-result">Not tried yet.</div>
+      </div>
+      <div class="neg">
+        <button class="btn danger" id="neg-revoke">Revoke, then try to pay again</button>
+        <div class="neg-result" id="neg-revoke-result">Not tried yet. (Revokes the agent policy on-chain; restore with the agent script afterwards.)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="nest-card">
+    <h2>Nest map — live zones</h2>
+    <div class="nest-grid">
+      <div class="zone"><strong>Storage</strong><span>escrow</span></div>
+      <div class="zone"><strong>Gatekeeper</strong><span>payee registry</span></div>
+      <div class="zone"><strong>Throne</strong><span>approval queue</span></div>
+      <div class="zone queen"><strong>Queen&rsquo;s Room</strong><span>policy core</span></div>
+      <div class="zone"><strong>Watchtower</strong><span>analytics</span></div>
+      <div class="zone"><strong>Granary</strong><span>subscriptions</span></div>
+      <div class="zone"><strong>Gate</strong><span>x402 + policy</span></div>
+      <div class="zone"><strong>Blueprint</strong><span>policy packs</span></div>
+      <div class="zone growing"><strong>Digging front</strong><span id="digging-live">loading…</span></div>
+    </div>
+    <div class="zone roadmap"><strong>Fleet treasury</strong><span>budget pool — roadmap</span></div>
+    <div id="chamber-list"><p class="muted">Loading nest state…</p></div>
+    <p class="muted">Zones grow from usage — this map is live on-chain state, not a picture. Solid boxes are dug, dashed is roadmap. A room is dug only when a trail of <strong>proven downstream use</strong> passes 5 points (one point per distinct consumer that actually used the merchant&rsquo;s output); a room collapses when its trail evaporates below 2 points. The live chambers below are read from the Trail + Nest contracts — rooms appear, grow, shrink and collapse as the network uses them.</p>
+    <p class="muted" id="nest-queen-line"></p>
+  </section>
+
+  <section class="card" id="escrow-card">
+    <h2>Storage — escrow agent-to-agent</h2>
+    <p class="muted">Lock funds for a job; the worker is paid per milestone only when the
+      deliverable lands. A finished escrow is worth +3 dig points on the trail.
+      Deliverable submission is done by the worker's script (the dashboard never holds keys).</p>
+    <div class="neg-grid">
+      <div class="neg">
+        <label class="muted">Milestones (tUSD8, comma-separated)</label>
+        <input id="escrow-milestones" value="0.10, 0.10" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px">
+        <button class="btn primary" id="escrow-create-btn" style="margin-top:8px">Create escrow to DataHub (price-data)</button>
+        <div class="neg-result" id="escrow-create-result">Not tried yet.</div>
+      </div>
+      <div class="neg">
+        <div id="escrow-list"><p class="muted">Loading escrows…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="payee-card">
+    <h2>Gatekeeper — payee registry</h2>
+    <p class="muted">Check who you are paying <em>before</em> signing. A name that does not
+      resolve, or an address that is not verified, is a stop-and-think moment.</p>
+    <div class="neg-grid">
+      <div class="neg">
+        <input id="payee-query" value="DataHub" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:8px">
+        <button class="btn primary" id="payee-resolve-btn" style="margin-top:8px">Resolve name</button>
+        <div class="neg-result" id="payee-result">Not tried yet.</div>
+      </div>
+      <div class="neg">
+        <button class="btn ghost" id="payee-unknown-btn">Resolve "NotARealMerchant"</button>
+        <div class="neg-result" id="payee-unknown-result">Not tried yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="approval-card">
+    <h2>Throne — human approval queue</h2>
+    <p class="muted">Payments over 0.50 tUSD8, or to a merchant never paid before, stop here
+      for a human. One click approves or rejects; the decision is on-chain.</p>
+    <div id="approval-list"><p class="muted">Loading approvals…</p></div>
+    <button class="btn ghost" id="approval-refresh">Refresh queue</button>
+  </section>
+
+  <section class="grid2">
+    <div class="card" id="analytics-card">
+      <h2>Watchtower — spending analytics</h2>
+      <div id="analytics-body"><p class="muted">Loading analytics…</p></div>
+      <button class="btn danger" id="pause-btn">Pause the agent</button>
+      <button class="btn primary" id="unpause-btn">Resume the agent</button>
+      <div class="neg-result" id="pause-result">Not tried yet.</div>
+    </div>
+
+    <div class="card" id="subs-card">
+      <h2>Granary — subscriptions</h2>
+      <p class="muted">Metered billing: subscribe once, pay per call inside the quota.
+        Billing stays pay-per-call through anipay — the subscription never holds funds.</p>
+      <div id="subs-body"><p class="muted">Loading subscriptions…</p></div>
+      <button class="btn primary" id="plan-create-btn">Create DataHub plan: 5 calls / 30 days @ 0.10</button>
+      <div class="neg-result" id="plan-result">Not tried yet.</div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card" id="x402-card">
+      <h2>Gate — x402, policy-enforced</h2>
+      <p class="muted">The plain 402 gate already exists elsewhere — what is new here is the
+        policy layer: an x402 purchase obeys the same caps, allowlist and nest rules as a direct payment.</p>
+      <button class="btn primary" id="x402-try-btn">Request price-data via x402</button>
+      <div class="neg-result" id="x402-result">Not tried yet.</div>
+      <button class="btn ghost" id="x402-pay-btn">Pay 0.10 via anipay, then fetch it</button>
+      <div class="neg-result" id="x402-pay-result">Not tried yet.</div>
+    </div>
+
+    <div class="card" id="packs-card">
+      <h2>Blueprint — policy packs, one click</h2>
+      <p class="muted">Preset policies for the agent. One click applies a full pack; the
+        standard pack restores the demo policy (1 / 5 tUSD8, DataHub only).</p>
+      <div class="neg-grid">
+        <div class="neg"><button class="btn primary" id="pack-cautious">Peneliti hati-hati<br><span class="small">0.10 / call · 1 / day</span></button></div>
+        <div class="neg"><button class="btn primary" id="pack-heavy">Pembeli data berat<br><span class="small">1 / call · 10 / day</span></button></div>
+        <div class="neg"><button class="btn primary" id="pack-cashier">Kasir toko<br><span class="small">0.50 / call · 5 / day</span></button></div>
+        <div class="neg"><button class="btn ghost" id="pack-standard">Restore standard<br><span class="small">1 / call · 5 / day</span></button></div>
+      </div>
+      <div class="neg-result" id="pack-result">Not tried yet.</div>
+    </div>
+  </section>
+
+  <section class="card" id="feed-card">
+    <h2>Recent payments — on-chain audit trail</h2>
+    <ul class="feed" id="feed"><li class="muted">Loading…</li></ul>
+  </section>
+
+  <section class="card" id="howto">
+    <h2>How to run it yourself</h2>
+    <ol class="howto-list">
+      <li><span class="mono">cd contracts &amp;&amp; forge test</span> — 47 unit tests + 4 fork tests against the real tUSD8 (weapon: Trail + Nest).</li>
+      <li>Deploy with <span class="mono">script/Deploy.s.sol</span> (Foundry) to Aevum testnet; weapon with <span class="mono">script/DeployTrailNest.s.sol</span>.</li>
+      <li>Relayer: <span class="mono">cd relayer &amp;&amp; wrangler deploy</span> (Cloudflare Workers free) +
+        <span class="mono">wrangler secret put RELAYER_PRIVATE_KEY</span>.</li>
+      <li>Agent: <span class="mono">node app/agent/pay.mjs demo</span> — checks policy, signs, relays, prints the receipt.</li>
+    </ol>
+    <p class="muted">Contract <span class="mono" id="contract-addr">…</span> · tUSD8
+      <span class="mono">0x456569838f1d43009A91ebA4263147Afd7233483</span> · repo: anipay</p>
+  </section>
+
+  <section class="card" id="why">
+    <h2>Why AI really needs this</h2>
+    <div class="why-grid">
+      <div>
+        <h3>The problem</h3>
+        <p>An agent that wants to pay for something today has two bad options: a human tops up
+          gas and approves every time (the agent is not autonomous), or the agent holds a wallet
+          key with unbounded balance and gas (one leak or prompt injection and everything is gone).
+          There is no least-privilege payment primitive for agents.</p>
+      </div>
+      <div>
+        <h3>The fix</h3>
+        <p>anipay separates <strong>signing power</strong> from <strong>spending power</strong>.
+          The agent signs one EIP-3009 authorization — one order, one merchant, one exact amount —
+          and the contract enforces the policy on-chain: per-payment cap, daily cap, merchant
+          allowlist, expiry, instant revoke. The relayer only delivers the signature; it cannot
+          steal (it can only submit the exact signed authorization).</p>
+      </div>
+      <div>
+        <h3>Going forward</h3>
+        <p>Every working agent will always need to pay — for APIs, data, compute, other agents.
+          This is infrastructure, not a one-off demo. Same contracts deploy to QDay mainnet
+          (February 2027, builder fast track), and the same scoped-payment primitive is reusable
+          by other builders.</p>
+      </div>
+      <div>
+        <h3>Honest limits</h3>
+        <ul>
+          <li><strong>Trusted relayer for gas</strong> — anyone can run their own; the relayer
+            cannot redirect funds (exact signed authorization only).</li>
+          <li><strong>tUSD8 is testnet-only</strong> — same contracts go to mainnet Feb 2027.</li>
+          <li><strong>Faucet is one claim</strong> — 1 tQDAY + 5 tUSD8 is enough for deploy +
+            demo; heavy testing uses a local fork.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>anipay — Aevum Builder Challenge #1 · Native AI Assistants track · testnet only, no real money.</p>
+</footer>
+
+<script>
+  // On a public host, talk to the live Cloudflare Worker relayer; locally keep 127.0.0.1:8787.
+  if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") {
+    window.RELAYER_URL = "https://anipay-relay.slametkopling.workers.dev";
+  }
+</script>
+<script src="app.js"></script>
+</body>
+</html>

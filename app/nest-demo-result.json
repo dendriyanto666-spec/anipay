@@ -1,0 +1,204 @@
+{
+  "scenes": [
+    {
+      "title": "0. Keadaan sarang — weather-data",
+      "lines": [
+        "chambers on-chain: 1 (price-data=Dug)",
+        "cap for weather-data right now: 0.10 tUSD8 (nursery until its trail is proven)",
+        "queen: dig at 5 proven-use points, collapse below 2, nursery cap 0.10 tUSD8, room cap 1.00 tUSD8"
+      ]
+    },
+    {
+      "title": "1. Jejak pertama",
+      "lines": [
+        "paid 0.10 tUSD8 to DataHub — tx 0xeb5f1d76412bd136394c11890b1e7d5efcfe3d2e4a202b357c5c669c30a328fd",
+        "explorer: https://explorer-test.qday.info/tx/0xeb5f1d76412bd136394c11890b1e7d5efcfe3d2e4a202b357c5c669c30a328fd",
+        "trail noted on-chain (relayer: yes)",
+        "trail strength: 0 pts — a payment alone adds NO strength, only the tunnel",
+        "cap for weather-data: 0.10 tUSD8 (nursery)"
+      ]
+    },
+    {
+      "title": "2. Pembibitan — the nursery cap bites",
+      "lines": [
+        "tried 0.50 tUSD8 while weather-data is still a nursery:",
+        "relayer: 400 over_task_cap — \"task \"weather-data\" is still in the nursery: cap 100000 raw tUSD8 per payment (this payment is 500000). The nest digs when the trail reaches the dig threshold with proven downstream use — pay smaller amounts, or grow the trail first.\"",
+        "no money moved; the authorization was never broadcast."
+      ]
+    },
+    {
+      "title": "3. Bukti pakai — 5 distinct consumers",
+      "lines": [
+        "5 payments x 0.10 tUSD8 (total 0.50 tUSD8) + 5 receipts + 5 attestations",
+        "each attestation is a different downstream consumer proving it used DataHub's output",
+        "strength after 5th attestation: 5 pts"
+      ]
+    },
+    {
+      "title": "4. Gali — the room dug itself",
+      "lines": [
+        "chamber weather-data: Dug",
+        "preferred merchant: 0xf1f46bA25BF229381E3Aeef8751c9c20bd208646 (DataHub)",
+        "cap: 1.00 tUSD8 per payment (was 0.10 tUSD8 in the nursery)",
+        "daily cap: 5.00 tUSD8",
+        "median settlement price: 0.10 tUSD8",
+        "strength: 5 pts"
+      ]
+    },
+    {
+      "title": "5. Cap naik — the same 0.50 now works",
+      "lines": [
+        "paid 0.50 tUSD8 to DataHub — tx 0x9247d9d4a6f32de1c5a02fe9a4e90ac1464ec1f52bf94fad0ade2a0f240986fe",
+        "explorer: https://explorer-test.qday.info/tx/0x9247d9d4a6f32de1c5a02fe9a4e90ac1464ec1f52bf94fad0ade2a0f240986fe",
+        "the payment rejected in scene 2 now succeeds: the room is dug, cap is 1.00 tUSD8"
+      ]
+    },
+    {
+      "title": "6. Peta hidup — final nest state",
+      "lines": [
+        "chambers: price-data=Dug(5 pts, cap 1.00 tUSD8), weather-data=Dug(5 pts, cap 1.00 tUSD8)",
+        "agent tUSD8: 2.50 tUSD8 · DataHub tUSD8: 2.50 tUSD8 · agent tQDAY: 0.9432",
+        "dashboard: http://127.0.0.1:8080/ (Nest map card)",
+        "collapse is proven on the fork (forge test), not live — it needs 14 days of evaporation."
+      ]
+    }
+  ],
+  "payments": [
+    {
+      "label": "payment-1",
+      "amount": "100000",
+      "txHash": "0xeb5f1d76412bd136394c11890b1e7d5efcfe3d2e4a202b357c5c669c30a328fd",
+      "orderId": "0x88e5ec746f53717624bb2a54be8ecc983840f39fbd5e29bd252a4307bd12bba2"
+    },
+    {
+      "label": "payment-2",
+      "amount": "100000",
+      "txHash": "0x75139fa7595327d158109f1191c089d1898a2fe767d1bdaca32a2cd24ba276e6",
+      "orderId": "0xc81e478c3c51b2286453fc49a06ada344b9c8f85917a023abc9d41b1a2295995"
+    },
+    {
+      "label": "payment-3",
+      "amount": "100000",
+      "txHash": "0xbf308051d1b707e52a3c3d8ea0017ff66e26d5e3bcfede2ac72db656452e36c8",
+      "orderId": "0x4d63bbc8a9c759e95505d36c7eb204e99720ddc5a51ba208d6747fd6a20638d8"
+    },
+    {
+      "label": "payment-4",
+      "amount": "100000",
+      "txHash": "0xb36650a17eac4a23cf81150cacfa81397eb862c5953a6a7e9de8babe813275f2",
+      "orderId": "0x7c4a80e04163630978b32793f7c03a7b0bd93dd0ab959a046af2e00d51893dd0"
+    },
+    {
+      "label": "payment-5",
+      "amount": "100000",
+      "txHash": "0x88f41760396707edb2b8a0423dc5466d1ff927ab2bf4f0aa88db67d2b29a508e",
+      "orderId": "0xe6d2749c436654d7c2f7ed97936455ebd4f39a31d691e510bd2bc52f02c72e7b"
+    },
+    {
+      "label": "payment-6",
+      "amount": "500000",
+      "txHash": "0x9247d9d4a6f32de1c5a02fe9a4e90ac1464ec1f52bf94fad0ade2a0f240986fe",
+      "orderId": "0xeaf50d153316a775bc61a69de13e28b5df51fd666c0a60280c2ca15a82579800"
+    }
+  ],
+  "attestations": [
+    {
+      "n": 1,
+      "consumer": "0x7de40074749343F6CeBC9E9BFBAf2efDB37305d8",
+      "receiptTx": "0x995a73f5343feae3e185b76d9211399e8a15157f4aea9a9ab95c80d288023913",
+      "attestTx": "0xd329a85caed2b1dc70979403f1b07338e91f3f63e74e1cbc518c9f8dea910799"
+    },
+    {
+      "n": 2,
+      "consumer": "0xe91d1F1F0DA9B5BbAD0c90e79C371c814F6aBa93",
+      "receiptTx": "0xcdc10289d29fb78f48a4e3473eb788cbfca415fb97cabc29fb23cc06b3893ffe",
+      "attestTx": "0x87a1a3ce32932bc66cc18e5c1abe25800ceab84598fdc397ff6902c1c7f467b9"
+    },
+    {
+      "n": 3,
+      "consumer": "0x1550592F5f8FFa545732d420c5BFB3898532ae34",
+      "receiptTx": "0x4e55c31a2b9ae29429acf31423a7a3ca1a97c7ca0295c460c1bb0fa71423427e",
+      "attestTx": "0x7cc8eaa1991c49ac5271cd991246f558ad5a8bcf9ad0b4b33a318c7c63c50038"
+    },
+    {
+      "n": 4,
+      "consumer": "0x5fBa26b442e117f9c263164AF606E1C2Fc75b82F",
+      "receiptTx": "0x6bdb75f8cbbeba3b6924de48d70cd9c35c05f069361e37fa69e4d6a590d1ef9a",
+      "attestTx": "0xfc142c8e06efcf5d571ab3e145c60cdd74cc5bbbf9bb401debad701dac4fb839"
+    },
+    {
+      "n": 5,
+      "consumer": "0xfFbB09392ad34F9f7E6982BA600A7aF9A33a876B",
+      "receiptTx": "0x9dabe212c820c0251722e418b74c0208de43a12db36f5760b5a57a7d8342f457",
+      "attestTx": "0x433693f80438cbee5c61cc942c6ca600b4991257e778c0977b71354c79973d0b"
+    }
+  ],
+  "txs": {
+    "payment-1": "0xeb5f1d76412bd136394c11890b1e7d5efcfe3d2e4a202b357c5c669c30a328fd",
+    "receipt-1": "0x995a73f5343feae3e185b76d9211399e8a15157f4aea9a9ab95c80d288023913",
+    "attest-1": "0xd329a85caed2b1dc70979403f1b07338e91f3f63e74e1cbc518c9f8dea910799",
+    "payment-2": "0x75139fa7595327d158109f1191c089d1898a2fe767d1bdaca32a2cd24ba276e6",
+    "receipt-2": "0xcdc10289d29fb78f48a4e3473eb788cbfca415fb97cabc29fb23cc06b3893ffe",
+    "attest-2": "0x87a1a3ce32932bc66cc18e5c1abe25800ceab84598fdc397ff6902c1c7f467b9",
+    "payment-3": "0xbf308051d1b707e52a3c3d8ea0017ff66e26d5e3bcfede2ac72db656452e36c8",
+    "receipt-3": "0x4e55c31a2b9ae29429acf31423a7a3ca1a97c7ca0295c460c1bb0fa71423427e",
+    "attest-3": "0x7cc8eaa1991c49ac5271cd991246f558ad5a8bcf9ad0b4b33a318c7c63c50038",
+    "payment-4": "0xb36650a17eac4a23cf81150cacfa81397eb862c5953a6a7e9de8babe813275f2",
+    "receipt-4": "0x6bdb75f8cbbeba3b6924de48d70cd9c35c05f069361e37fa69e4d6a590d1ef9a",
+    "attest-4": "0xfc142c8e06efcf5d571ab3e145c60cdd74cc5bbbf9bb401debad701dac4fb839",
+    "payment-5": "0x88f41760396707edb2b8a0423dc5466d1ff927ab2bf4f0aa88db67d2b29a508e",
+    "receipt-5": "0x9dabe212c820c0251722e418b74c0208de43a12db36f5760b5a57a7d8342f457",
+    "attest-5": "0x433693f80438cbee5c61cc942c6ca600b4991257e778c0977b71354c79973d0b",
+    "payment-6": "0x9247d9d4a6f32de1c5a02fe9a4e90ac1464ec1f52bf94fad0ade2a0f240986fe"
+  },
+  "finalNest": {
+    "ok": true,
+    "trail": "0xf8f8eE7Fbf81D21952660D8b118754Cc629c2d38",
+    "nest": "0x0e531663CC2C5A121f6e7793402A646c7b321354",
+    "queen": {
+      "digThreshold": "5",
+      "collapseThreshold": "2",
+      "nurseryPerPaymentCap": "100000",
+      "nurseryDailyCap": "1000000",
+      "roomPerPaymentCap": "1000000",
+      "roomDailyCap": "5000000"
+    },
+    "chambers": [
+      {
+        "taskType": "0xa17f8ebe8e4438c69ce1bb26b5c07f6cc606eecf5f451faac0216140dba2794a",
+        "label": "price-data",
+        "state": "Dug",
+        "stateIndex": 1,
+        "preferredMerchant": "0xf1f46bA25BF229381E3Aeef8751c9c20bd208646",
+        "bestMerchant": "0xf1f46bA25BF229381E3Aeef8751c9c20bd208646",
+        "bestStrength": "5",
+        "cap": "1000000",
+        "dailyCap": "5000000",
+        "priceMedian": "100000",
+        "trailPrice": "100000",
+        "strength": "5",
+        "dugAt": 1795794092
+      },
+      {
+        "taskType": "0x3909b7a164c8c499c403240c0e0460f2e7d3c1c6f48c9667badeecc10bfbca3d",
+        "label": "weather-data",
+        "state": "Dug",
+        "stateIndex": 1,
+        "preferredMerchant": "0xf1f46bA25BF229381E3Aeef8751c9c20bd208646",
+        "bestMerchant": "0xf1f46bA25BF229381E3Aeef8751c9c20bd208646",
+        "bestStrength": "5",
+        "cap": "1000000",
+        "dailyCap": "5000000",
+        "priceMedian": "100000",
+        "trailPrice": "100000",
+        "strength": "5",
+        "dugAt": 1795794394
+      }
+    ]
+  },
+  "finalBalances": {
+    "agentTusd8": "2500000",
+    "merchantTusd8": "2500000",
+    "agentTqday": "943152405964960184"
+  }
+}
